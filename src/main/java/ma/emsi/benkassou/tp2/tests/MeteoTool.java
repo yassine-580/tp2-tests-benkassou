@@ -7,9 +7,11 @@ import dev.langchain4j.agent.tool.Tool;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
 public class MeteoTool {
@@ -47,6 +49,28 @@ public class MeteoTool {
             throw new IllegalStateException("Open-Meteo ne couvre pas toutes les dates du séjour.");
         }
         return false;
+    }
+
+    @Tool("Trouve la latitude et la longitude d'une ville. Indique son nom en anglais. "
+            + "Précise éventuellement le pays en anglais après une virgule, par ex. Rabat,Morocco.")
+    public double[] coordonnees(@P("Nom de ville, éventuellement suivi d'une virgule et du pays") String lieu) {
+        String[] morceaux = lieu.split(",", 2);
+        String ville = morceaux[0].strip();
+        String pays = morceaux.length == 2 ? morceaux[1].strip() : "";
+        if (ville.length() < 2) {
+            throw new IllegalArgumentException("Indiquez un nom de ville.");
+        }
+
+        String requete = URLEncoder.encode(ville, StandardCharsets.UTF_8);
+        JsonNode resultats = get("https://geocoding-api.open-meteo.com/v1/search?name=" + requete
+                + "&count=25&language=en&format=json").path("results");
+        for (JsonNode resultat : resultats) {
+            if ((pays.isEmpty() || pays.equalsIgnoreCase(resultat.path("country").asText()))
+                    && resultat.path("latitude").isNumber() && resultat.path("longitude").isNumber()) {
+                return new double[]{resultat.path("latitude").asDouble(), resultat.path("longitude").asDouble()};
+            }
+        }
+        throw new IllegalArgumentException("Aucune ville correspondante : " + lieu);
     }
 
     private JsonNode get(String url) {
