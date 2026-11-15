@@ -1,7 +1,7 @@
 package ma.emsi.benkassou.tp2.tests;
 
 import dev.langchain4j.model.embedding.EmbeddingModel;
-import dev.langchain4j.model.embedding.onnx.bgesmallenv15.BgeSmallEnV15EmbeddingModel;
+import dev.langchain4j.model.embedding.onnx.bgesmallenv15q.BgeSmallEnV15QuantizedEmbeddingModel;
 import dev.langchain4j.model.google.genai.GoogleGenAiEmbeddingModel;
 import dev.langchain4j.model.google.genai.GoogleGenAiEmbeddingModel.TaskTypeEnum;
 import dev.langchain4j.store.embedding.CosineSimilarity;
@@ -24,7 +24,7 @@ public class Test4Embeddings {
 
     public static void main(String[] args) {
         boolean localUniquement = args.length > 0 && "--local".equals(args[0]);
-        EmbeddingModel local = new BgeSmallEnV15EmbeddingModel();
+        EmbeddingModel local = new BgeSmallEnV15QuantizedEmbeddingModel();
         EmbeddingModel google = localUniquement ? null : GoogleGenAiEmbeddingModel.builder()
                 .apiKey(Gemini.apiKey())
                 .modelName("gemini-embedding-001")

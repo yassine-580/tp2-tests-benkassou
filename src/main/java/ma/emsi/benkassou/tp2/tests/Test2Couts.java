@@ -3,6 +3,7 @@ package ma.emsi.benkassou.tp2.tests;
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.response.ChatResponse;
+import dev.langchain4j.model.google.genai.GoogleGenAiTokenUsage;
 import dev.langchain4j.model.output.TokenUsage;
 
 import java.math.BigDecimal;
@@ -30,8 +31,12 @@ public class Test2Couts {
         int out = usage.outputTokenCount();
         System.out.printf("Tokens en entrée : %d%nTokens en sortie : %d%n", in, out);
 
+        int raisonnement = usage instanceof GoogleGenAiTokenUsage google && google.thoughtsTokenCount() != null
+                ? google.thoughtsTokenCount() : 0;
+        System.out.println("Tokens de raisonnement facturés en sortie : " + raisonnement);
+
         BigDecimal cout = ENTREE.multiply(BigDecimal.valueOf(in))
-                .add(SORTIE.multiply(BigDecimal.valueOf(out))).movePointLeft(6);
+                .add(SORTIE.multiply(BigDecimal.valueOf((long) out + raisonnement))).movePointLeft(6);
         System.out.println("Estimation au tarif Gemini 3.5 Flash-Lite : " + cout.toPlainString() + " USD");
         if (cout.signum() > 0) {
             System.out.println("Requêtes entières pour 1 USD : "
